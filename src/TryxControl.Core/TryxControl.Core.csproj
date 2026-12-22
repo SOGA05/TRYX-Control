@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PlatformTarget>x64</PlatformTarget>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>TryxControl.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.37.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.86.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- The USB transport, frame codec, log and process guards validated on the hardware by the Probe
+       (stages 1 and 2) are shared as source, unchanged. -->
+  <ItemGroup>
+    <Compile Include="..\TryxControl.Probe\Usb\*.cs" Link="Shared\Usb\%(Filename)%(Extension)" />
+    <Compile Include="..\TryxControl.Probe\Logging\ProbeLog.cs" Link="Shared\Logging\ProbeLog.cs" />
+    <Compile Include="..\TryxControl.Probe\Protocol\FrameCodec.cs" Link="Shared\Protocol\FrameCodec.cs" />
+    <Compile Include="..\TryxControl.Probe\Safety\ProcessControl.cs" Link="Shared\Safety\ProcessControl.cs" />
+    <Protobuf Include="Protos\tryx_wire.proto" GrpcServices="None" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="TryxControl.Core.Tests" />
+  </ItemGroup>
+
+</Project>

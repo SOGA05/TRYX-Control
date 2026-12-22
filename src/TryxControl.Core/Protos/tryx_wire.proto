@@ -1,0 +1,226 @@
+// TRYX Control - application wire schema (TRYX printer-class protocol, wire v1).
+//
+// Field numbers follow the protocol as documented by the community project
+// DXVSI/Tryx-Linux-GUI (protocol/wire-v1 at v2.5.3, MIT). Written for TRYX
+// Control; no code is copied.
+//
+// SAFETY BY CONSTRUCTION: Request declares the read queries, the keepalive, the
+// user-configuration setter (validated on read-modify-write) and the overlay
+// layout / metric setters, and the media transfer (400-402, file type "media" only).
+// No firmware body and no file removal body exist here.
+
+syntax = "proto3";
+
+package tryxcontrol.wire;
+
+option csharp_namespace = "TryxControl.Core.Wire";
+
+message WireHeader {
+  uint32 version = 1;
+  uint64 track_id = 2;
+  uint32 payload_crc32 = 3;
+}
+
+message Ping { bytes payload = 1; }
+message Pong { bytes payload = 1; }
+message QueryToken { string dummy = 1; }
+message DeviceAuthQuery { uint32 key = 1; }
+
+message DeviceInformation {
+  string os_name = 1;
+  string os_version = 2;
+  string firmware_version = 3;
+  string product_name = 4;
+  string app_version = 5;
+  string serial_number = 8;
+  bool serial_number_locked = 9;
+  string chip_id = 10;
+}
+
+message DeviceAuthentication { string auth = 1; }
+
+message FrameSize {
+  optional uint32 width = 1;
+  optional uint32 height = 2;
+}
+
+message SystemConfiguration {
+  optional string reported_product = 1;
+  optional string poweron_media_file = 2;
+  optional string standby_media_file = 3;
+  FrameSize video_decoder = 10;
+  FrameSize video_output = 12;
+}
+
+message MediaEntry {
+  string file_path = 1;
+  string file_ext = 2;
+  uint32 file_size = 3;
+  bool read_only = 4;
+}
+
+message MediaCatalog {
+  repeated MediaEntry media_file_list = 1;
+  repeated MediaEntry preset_file_list = 2;
+}
+
+message PowerOnConfiguration { string media_file = 1; }
+
+message StandbyConfiguration {
+  bool enable = 1;
+  string media_file = 2;
+}
+
+message DisplayConfiguration {
+  bool backlight_enable = 1;
+  uint32 backlight_brightness = 2;
+  bool mirror = 3;
+  uint32 ui_rotation = 4;
+  uint32 media_rotation = 5;
+}
+
+message WorkConfiguration {
+  enum MediaMode {
+    MEDIA_SINGLE = 0;
+    MEDIA_DUAL = 1;
+    MEDIA_KALEIDOSCOPE = 2;
+  }
+  enum LoopMode {
+    LOOP_SINGLE = 0;
+    LOOP_ALL = 1;
+    LOOP_RANDOM = 2;
+  }
+  MediaMode media_mode = 1;
+  LoopMode loop_mode = 2;
+  string single_mode_media_file = 3;
+  string dual_mode_left_media_file = 4;
+  string dual_mode_right_media_file = 5;
+  string kaleidoscope_media_file = 6;
+  uint32 kaleidoscope_source = 7;
+}
+
+// Opaque here: preserved field by field on read-modify-write.
+message FilterConfiguration {
+  bool enable = 1;
+  string filter_file = 2;
+  uint32 alpha = 3;
+  string dual_mode_left_file = 4;
+  string dual_mode_right_file = 5;
+  uint32 dual_mode_left_alpha = 6;
+  uint32 dual_mode_right_alpha = 7;
+  uint32 filter_mode = 8;
+}
+
+message UserConfiguration {
+  PowerOnConfiguration poweron_config = 1;
+  StandbyConfiguration standby_config = 2;
+  WorkConfiguration work_config = 3;
+  FilterConfiguration filter_config = 4;
+  DisplayConfiguration display_config = 5;
+}
+
+message OverlayLabel {
+  uint32 label_id = 1;
+  uint32 line = 2;
+  uint32 order = 3;
+  sint32 gap_left = 4;
+  uint32 background = 5;
+  uint32 background_color = 6;
+  uint32 gradient_color = 7;
+  string text_font = 8;
+  uint32 text_size = 9;
+  uint32 text_color = 10;
+  string text = 11;
+}
+
+message OverlayGroup {
+  uint32 group_id = 1;
+  uint32 group_x = 2;
+  uint32 group_y = 3;
+  uint32 group_width = 4;
+  uint32 group_height = 5;
+  uint32 text_align = 6;
+  sint32 line_gap = 7;
+  repeated OverlayLabel labels = 8;
+}
+
+message OverlayLabelUpdate {
+  uint32 label_id = 1;
+  string text = 2;
+}
+
+message OverlayGroupUpdate {
+  uint32 group_id = 1;
+  repeated OverlayLabelUpdate label_texts = 2;
+}
+
+message MetricBatch { repeated OverlayGroupUpdate label_groups = 1; }
+message OverlayLayout { repeated OverlayGroup label_groups = 1; }
+
+message ProtocolError {
+  enum Code {
+    SUCCESS = 0;
+    FAILURE = 1;
+    UNSUPPORTED_BODY = 2;
+  }
+  Code code = 1;
+  string why = 2;
+}
+
+message Acknowledgement { string dummy = 1; }
+message AsynchronousEvent { bool play_finished = 1; }
+
+message TransferBegin {
+  bytes file_name = 1;
+  uint32 file_size = 2;
+}
+message TransferChunk { bytes file_data = 1; }
+message TransferEnd {
+  bytes file_type = 1;
+  uint32 checksum = 2;
+}
+message TransferStatus {
+  enum Code {
+    OK = 0;
+    SPACE_NOT_ENOUGH = 1;
+    FILE_ERROR = 2;
+    CHECKSUM_FAILURE = 3;
+  }
+  Code status = 1;
+}
+
+message Request {
+  WireHeader header = 1;
+  oneof body {
+    Ping ping = 10;
+    QueryToken device_information_query = 100;
+    DeviceAuthQuery device_authentication_query = 101;
+    QueryToken system_configuration_query = 102;
+    QueryToken media_catalog_query = 103;
+    QueryToken user_configuration_query = 104;
+    UserConfiguration user_configuration = 200;
+    OverlayLayout overlay_layout = 201;
+    MetricBatch metric_batch = 300;
+    TransferBegin transfer_begin = 400;
+    TransferChunk transfer_chunk = 401;
+    TransferEnd transfer_end = 402;
+  }
+}
+
+message Response {
+  WireHeader header = 1;
+  ProtocolError error = 2;
+  oneof body {
+    Pong pong = 10;
+    DeviceInformation device_information = 500;
+    DeviceAuthentication device_authentication = 501;
+    SystemConfiguration system_configuration = 502;
+    MediaCatalog media_catalog = 503;
+    UserConfiguration user_configuration = 504;
+    Acknowledgement acknowledgement = 600;
+    TransferStatus transfer_begin_status = 800;
+    TransferStatus transfer_chunk_status = 801;
+    TransferStatus transfer_end_status = 802;
+    AsynchronousEvent asynchronous_event = 987;
+  }
+}

@@ -1,0 +1,152 @@
+// TRYX Control - minimal, read-only wire schema for the stage-1 Probe.
+//
+// Field numbers describe the TRYX USB printer-class protocol as documented by
+// the community project DXVSI/Tryx-Linux-GUI (protocol/wire-v1, MIT up to
+// v2.5.3). This file is written for TRYX Control; no code is copied.
+//
+// SAFETY BY CONSTRUCTION: the Request message below only declares the three
+// read-only bootstrap queries (stage 1) and the Ping keepalive (stage 2,
+// authorised 2026-12-17). No configuration write, metric, transfer, removal or
+// firmware body exists in this schema, so the Probe cannot serialise one.
+
+syntax = "proto3";
+
+package tryxcontrol.wire.probe;
+
+option csharp_namespace = "TryxControl.Probe.Wire";
+
+message WireHeader {
+  uint32 version = 1;
+  uint64 track_id = 2;
+  uint32 payload_crc32 = 3;
+}
+
+message Ping {
+  bytes payload = 1;
+}
+
+message QueryToken {
+  string dummy = 1;
+}
+
+message DeviceAuthQuery {
+  uint32 key = 1;
+}
+
+message Request {
+  WireHeader header = 1;
+
+  oneof body {
+    Ping ping = 10;
+    QueryToken device_information_query = 100;
+    DeviceAuthQuery device_authentication_query = 101;
+    QueryToken system_configuration_query = 102;
+  }
+}
+
+// ---- Responses (decode only) ------------------------------------------------
+
+message Pong {
+  bytes payload = 1;
+}
+
+message DeviceInformation {
+  string os_name = 1;
+  string os_version = 2;
+  string firmware_version = 3;
+  string product_name = 4;
+  string app_version = 5;
+  string serial_number = 8;
+  bool serial_number_locked = 9;
+  string chip_id = 10;
+}
+
+message DeviceAuthentication {
+  string auth = 1;
+}
+
+message DeviceDisplayPanelSummary {
+  enum Kind {
+    DISPLAY_PANEL_LCD = 0;
+    DISPLAY_PANEL_OLED = 1;
+  }
+  optional Kind kind = 1;
+}
+
+message DeviceStorageSummary {
+  optional string mount_base = 2;
+  optional string data_folder = 3;
+}
+
+message DeviceBoardSummary {
+  DeviceStorageSummary storage = 1;
+  DeviceDisplayPanelSummary display_panel = 2;
+}
+
+message FrameSize {
+  optional uint32 width = 1;
+  optional uint32 height = 2;
+}
+
+message DeviceRuntimeBehaviorSummary {
+  optional bool usb_auto_keepalive = 1;
+}
+
+message SystemConfiguration {
+  optional string reported_product = 1;
+  optional string poweron_media_file = 2;
+  optional string standby_media_file = 3;
+  DeviceBoardSummary board_summary = 9;
+  FrameSize video_decoder = 10;
+  FrameSize video_output = 12;
+  DeviceRuntimeBehaviorSummary runtime_behavior = 14;
+}
+
+message ProtocolError {
+  enum Code {
+    SUCCESS = 0;
+    FAILURE = 1;
+    UNSUPPORTED_BODY = 2;
+  }
+  Code code = 1;
+  string why = 2;
+}
+
+// Device-initiated notifications: logged and skipped, never answered.
+message HostVolume {
+  bool mute = 1;
+  int32 volume = 2;
+}
+
+message QuickLauncherShortcutLaunch {
+  uint32 slot_index = 1;
+  string program_path = 2;
+}
+
+message AppException {
+  int32 exception_type = 1;
+  int32 error_code = 2;
+  string source = 3;
+  string message = 4;
+  int64 timestamp = 5;
+}
+
+message AsynchronousEvent {
+  bool play_finished = 1;
+}
+
+message Response {
+  WireHeader header = 1;
+  ProtocolError error = 2;
+
+  oneof body {
+    Pong pong = 10;
+    DeviceInformation device_information = 500;
+    DeviceAuthentication device_authentication = 501;
+    SystemConfiguration system_configuration = 502;
+    HostVolume host_volume_set = 820;
+    QuickLauncherShortcutLaunch quick_launcher_shortcut_launch = 821;
+    AppException app_exception = 822;
+    AsynchronousEvent asynchronous_event = 987;
+  }
+}

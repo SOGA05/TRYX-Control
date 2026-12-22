@@ -1,0 +1,60 @@
+<Window x:Class="TryxControl.App.TrayPanel"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TRYX Control" Width="296" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
+        Background="Transparent" ShowInTaskbar="False" Topmost="True" WindowStartupLocation="Manual"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" Foreground="{DynamicResource Text}" UseLayoutRounding="True">
+  <Window.Resources>
+    <Style x:Key="Level" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="Margin" Value="2,0"/>
+      <Setter Property="FocusVisualStyle" Value="{DynamicResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="B" Background="#2A2B2F" CornerRadius="8" Height="36"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#404145"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="B" Property="Background" Value="#D71134"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Entry" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="Cursor" Value="Hand"/><Setter Property="FocusVisualStyle" Value="{DynamicResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" Background="Transparent" CornerRadius="8" Height="38" Padding="10,0">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Width="28" VerticalAlignment="Center"/>
+            <TextBlock Text="{TemplateBinding Content}" VerticalAlignment="Center"/></StackPanel></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#2F3034"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Border x:Name="Root" Margin="12" CornerRadius="12" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Lid}" BorderThickness="1">
+    <Border.RenderTransform><TranslateTransform x:Name="Rise"/></Border.RenderTransform>
+    <StackPanel>
+      <Border Background="{DynamicResource Lid}" CornerRadius="11,11,0,0" Padding="14,10">
+        <DockPanel>
+          <Viewbox Width="36" Height="36" Margin="0,0,10,0">
+            <Canvas Width="400" Height="400">
+              <Path Data="{DynamicResource BodyShape}" Fill="{DynamicResource Ink}"/>
+              <Path x:Name="Cross" Data="{DynamicResource CrossShape}" Fill="{DynamicResource Red}"/>
+              <Path Data="{DynamicResource LidShape}" Fill="#6B6D73"/>
+            </Canvas>
+          </Viewbox>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="TRYX Control" FontFamily="{DynamicResource Dial}" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock x:Name="Status" FontSize="12.5" Foreground="#CFD0D4" TextTrimming="CharacterEllipsis"/>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <StackPanel x:Name="Controls" Margin="14,12,14,6">
+        <TextBlock Text="Luminosité"/>
+        <UniformGrid x:Name="Levels" Columns="4" Margin="-2,8,-2,6"/>
+        <CheckBox x:Name="Backlight" Style="{DynamicResource Switch}" Content="Écran allumé" Click="OnBacklight"/>
+      </StackPanel>
+      <Rectangle Height="1" Fill="{DynamicResource Lid}"/>
+      <StackPanel Margin="6">
+        <Button Style="{StaticResource Entry}" Tag="&#xE8A7;" Content="Ouvrir TRYX Control" Click="OnOpen"/>
+        <Button Style="{StaticResource Entry}" Tag="&#xE7E8;" Content="Quitter" Click="OnQuit"/>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

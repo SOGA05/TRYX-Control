@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{679FD529-6872-41B6-9E49-F0EF859FC3BA}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TryxControl.Probe", "src\TryxControl.Probe\TryxControl.Probe.csproj", "{A4F105CB-2BEE-4EB9-9431-73390734A53D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{F94DD61D-8A3C-4542-B028-64E2F02B49F7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TryxControl.Probe.Tests", "tests\TryxControl.Probe.Tests\TryxControl.Probe.Tests.csproj", "{89B2392A-A849-41F2-A143-39C5B1B0519E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TryxControl.Core", "src\TryxControl.Core\TryxControl.Core.csproj", "{637B0404-117F-41A5-89C0-701AD22BD308}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TryxControl.Cli", "src\TryxControl.Cli\TryxControl.Cli.csproj", "{BCDE2EF5-CCBF-4AD0-A81A-B6F14889750C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TryxControl.Core.Tests", "tests\TryxControl.Core.Tests\TryxControl.Core.Tests.csproj", "{C9564725-FE7A-46B2-9049-2489816E4D62}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TryxControl.App", "src\TryxControl.App\TryxControl.App.csproj", "{96690EC9-9E94-4AE9-B3FD-ABEC59C7A6CC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A4F105CB-2BEE-4EB9-9431-73390734A53D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A4F105CB-2BEE-4EB9-9431-73390734A53D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A4F105CB-2BEE-4EB9-9431-73390734A53D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A4F105CB-2BEE-4EB9-9431-73390734A53D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{89B2392A-A849-41F2-A143-39C5B1B0519E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89B2392A-A849-41F2-A143-39C5B1B0519E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89B2392A-A849-41F2-A143-39C5B1B0519E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89B2392A-A849-41F2-A143-39C5B1B0519E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{637B0404-117F-41A5-89C0-701AD22BD308}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{637B0404-117F-41A5-89C0-701AD22BD308}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{637B0404-117F-41A5-89C0-701AD22BD308}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{637B0404-117F-41A5-89C0-701AD22BD308}.Release|Any CPU.Build.0 = Release|Any CPU
+		{BCDE2EF5-CCBF-4AD0-A81A-B6F14889750C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BCDE2EF5-CCBF-4AD0-A81A-B6F14889750C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BCDE2EF5-CCBF-4AD0-A81A-B6F14889750C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BCDE2EF5-CCBF-4AD0-A81A-B6F14889750C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C9564725-FE7A-46B2-9049-2489816E4D62}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C9564725-FE7A-46B2-9049-2489816E4D62}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C9564725-FE7A-46B2-9049-2489816E4D62}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C9564725-FE7A-46B2-9049-2489816E4D62}.Release|Any CPU.Build.0 = Release|Any CPU
+		{96690EC9-9E94-4AE9-B3FD-ABEC59C7A6CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{96690EC9-9E94-4AE9-B3FD-ABEC59C7A6CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{96690EC9-9E94-4AE9-B3FD-ABEC59C7A6CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{96690EC9-9E94-4AE9-B3FD-ABEC59C7A6CC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{A4F105CB-2BEE-4EB9-9431-73390734A53D} = {679FD529-6872-41B6-9E49-F0EF859FC3BA}
+		{89B2392A-A849-41F2-A143-39C5B1B0519E} = {F94DD61D-8A3C-4542-B028-64E2F02B49F7}
+		{637B0404-117F-41A5-89C0-701AD22BD308} = {679FD529-6872-41B6-9E49-F0EF859FC3BA}
+		{BCDE2EF5-CCBF-4AD0-A81A-B6F14889750C} = {679FD529-6872-41B6-9E49-F0EF859FC3BA}
+		{C9564725-FE7A-46B2-9049-2489816E4D62} = {F94DD61D-8A3C-4542-B028-64E2F02B49F7}
+		{96690EC9-9E94-4AE9-B3FD-ABEC59C7A6CC} = {679FD529-6872-41B6-9E49-F0EF859FC3BA}
+	EndGlobalSection
+EndGlobal
