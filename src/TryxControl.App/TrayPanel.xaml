@@ -1,5 +1,6 @@
 <Window x:Class="TryxControl.App.TrayPanel"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:app="clr-namespace:TryxControl.App"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="TRYX Control" Width="296" SizeToContent="Height" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
         Background="Transparent" ShowInTaskbar="False" Topmost="True" WindowStartupLocation="Manual"
@@ -46,14 +47,14 @@
         </DockPanel>
       </Border>
       <StackPanel x:Name="Controls" Margin="14,12,14,6">
-        <TextBlock Text="Luminosité"/>
+        <TextBlock Text="{app:T Fr='Luminosité', En='Brightness'}"/>
         <UniformGrid x:Name="Levels" Columns="4" Margin="-2,8,-2,6"/>
-        <CheckBox x:Name="Backlight" Style="{DynamicResource Switch}" Content="Écran allumé" Click="OnBacklight"/>
+        <CheckBox x:Name="Backlight" Style="{DynamicResource Switch}" Content="{app:T Fr='Écran allumé', En='Display on'}" Click="OnBacklight"/>
       </StackPanel>
       <Rectangle Height="1" Fill="{DynamicResource Lid}"/>
       <StackPanel Margin="6">
-        <Button Style="{StaticResource Entry}" Tag="&#xE8A7;" Content="Ouvrir TRYX Control" Click="OnOpen"/>
-        <Button Style="{StaticResource Entry}" Tag="&#xE7E8;" Content="Quitter" Click="OnQuit"/>
+        <Button Style="{StaticResource Entry}" Tag="&#xE8A7;" Content="{app:T Fr='Ouvrir TRYX Control', En='Open TRYX Control'}" Click="OnOpen"/>
+        <Button Style="{StaticResource Entry}" Tag="&#xE7E8;" Content="{app:T Fr='Quitter', En='Quit'}" Click="OnQuit"/>
       </StackPanel>
     </StackPanel>
   </Border>

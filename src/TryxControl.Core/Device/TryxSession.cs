@@ -36,7 +36,7 @@ public sealed class TryxSession : IDisposable
     public sealed record OverlayPlan(IReadOnlyList<OverlayMetric> Metrics, uint TextColor, Func<OverlayMetric, (string value, string unit)> Read);
 
     public SessionState State { get; private set; } = SessionState.Disconnected;
-    public string StatusText { get; private set; } = "Déconnecté";
+    public string StatusText { get; private set; } = Lang.T("Déconnecté", "Disconnected");
     public DeviceInformation? Information => _device?.Information;
     public SystemConfiguration? System => _device?.System;
 
@@ -69,7 +69,7 @@ public sealed class TryxSession : IDisposable
         var tcs = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         if (State != SessionState.Connected)
         {
-            tcs.SetException(new InvalidOperationException("L'écran n'est pas connecté."));
+            tcs.SetException(new InvalidOperationException(Lang.T("L'écran n'est pas connecté.", "The display is not connected.")));
             return tcs.Task;
         }
         _work.Add(device =>
@@ -88,12 +88,12 @@ public sealed class TryxSession : IDisposable
             var conflicts = _conflicts();
             if (conflicts.Count > 0)
             {
-                SetState(SessionState.Blocked, $"En attente : fermer {string.Join(", ", conflicts)}");
+                SetState(SessionState.Blocked, Lang.T($"En attente : fermer {string.Join(", ", conflicts)}", $"Waiting: close {string.Join(", ", conflicts)}"));
                 if (token.WaitHandle.WaitOne(ReconnectDelay)) break;
                 continue;
             }
 
-            SetState(SessionState.Connecting, "Connexion…");
+            SetState(SessionState.Connecting, Lang.T("Connexion…", "Connecting…"));
             try
             {
                 _device = _connect();
@@ -106,7 +106,7 @@ public sealed class TryxSession : IDisposable
                 continue;
             }
 
-            SetState(SessionState.Connected, $"Connecté — {_device.Information.ProductName} {_device.Information.FirmwareVersion}");
+            SetState(SessionState.Connected, Lang.T($"Connecté — {_device.Information.ProductName} {_device.Information.FirmwareVersion}", $"Connected: {_device.Information.ProductName} {_device.Information.FirmwareVersion}"));
             var connectedAt = Environment.TickCount64;
             try
             {
@@ -123,8 +123,8 @@ public sealed class TryxSession : IDisposable
                 _shortSessions = stable ? 0 : _shortSessions + 1;
                 _log.Error($"Session ended (short sessions in a row: {_shortSessions}): {ex.Message}");
                 SetState(SessionState.Disconnected, IsUnstable
-                    ? $"L'écran redémarre en boucle — nouvel essai dans {_unstableDelay.TotalSeconds:0} s"
-                    : "Connexion perdue — reconnexion…");
+                    ? Lang.T($"L'écran redémarre en boucle — nouvel essai dans {_unstableDelay.TotalSeconds:0} s", $"The display keeps restarting; next try in {_unstableDelay.TotalSeconds:0} s")
+                    : Lang.T("Connexion perdue — reconnexion…", "Connection lost, reconnecting…"));
             }
             finally
             {
@@ -135,7 +135,7 @@ public sealed class TryxSession : IDisposable
             }
             if (!token.IsCancellationRequested) token.WaitHandle.WaitOne(IsUnstable ? _unstableDelay : _reconnectDelay);
         }
-        SetState(SessionState.Disconnected, "Arrêté");
+        SetState(SessionState.Disconnected, Lang.T("Arrêté", "Stopped"));
     }
 
     /// <summary>Shows (or, with null, removes) the metric overlay. Applied on the session thread.</summary>

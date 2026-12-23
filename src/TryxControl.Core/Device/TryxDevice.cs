@@ -308,7 +308,7 @@ public sealed partial class TryxDevice : IDisposable
             void Step(Request request, Response.BodyOneofCase expected, Func<Response, TransferStatus> read)
             {
                 var status = read(Transact(request, expected, track, TransferWriteTimeoutMs, TransferResponseTimeoutMs)).Status;
-                if (status == TransferStatus.Types.Code.SpaceNotEnough) throw new TryxProtocolException("la mémoire de l'écran est pleine.");
+                if (status == TransferStatus.Types.Code.SpaceNotEnough) throw new TryxProtocolException(Lang.T("la mémoire de l'écran est pleine.", "the display's memory is full."));
                 if (status != TransferStatus.Types.Code.Ok) throw new TryxProtocolException($"{request.BodyCase} refused: {status}.");
             }
         }

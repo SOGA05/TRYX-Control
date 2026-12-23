@@ -278,7 +278,7 @@ public class UnstableDisplayTests
         Assert.True(SpinWait.SpinUntil(() => session.IsUnstable, 5000));
         Thread.Sleep(500);
         Assert.Equal(TryxSession.ShortSessionsBeforeSlowdown, connections);
-        Assert.Contains("boucle", session.StatusText);
+        Assert.Contains(Lang.T("boucle", "restarting"), session.StatusText);
     }
 }
 

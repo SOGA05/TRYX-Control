@@ -8,6 +8,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using Google.Protobuf;
+using TryxControl.Core;
 using TryxControl.Core.Device;
 using TryxControl.Core.Wire;
 using TryxControl.Probe.Logging;
@@ -82,7 +83,7 @@ public partial class MainWindow : Window
             foreach (var (box, _) in _choices) box.IsChecked = false;
             SaveOverlay();
             DrawOverlay();
-            Say($"L'écran a refusé les infos, elles sont désactivées ({reason}).", error: true);
+            Say(Lang.T($"L'écran a refusé les infos, elles sont désactivées ({reason}).", $"The display refused the info; it has been turned off ({reason})."), error: true);
         });
         _loading = false;
         RefreshState();
@@ -133,7 +134,7 @@ public partial class MainWindow : Window
     private void RefreshState()
     {
         bool connected = _demo || _session.State == SessionState.Connected;
-        StatusText.Text = _demo ? "Écran connecté" : _session.State == SessionState.Connected ? "Écran connecté" : _session.StatusText;
+        StatusText.Text = connected ? Lang.T("Écran connecté", "Display connected") : _session.StatusText;
         StatusText.ToolTip = _session.StatusText;
         StatusText.Foreground = !connected && _session.IsUnstable ? new SolidColorBrush(Color.FromRgb(0xFF, 0xB3, 0xBF)) : new SolidColorBrush(Color.FromRgb(0xCF, 0xD0, 0xD4));
         Controls.IsEnabled = connected;
@@ -151,11 +152,11 @@ public partial class MainWindow : Window
         if (!IsSending) ShowProgress(null);
         foreach (MediaTile t in Media.Items) t.OnScreen = connected && Backlight.IsChecked == true && t.DeviceName == _config?.WorkConfig?.SingleModeMediaFile;
         FitButton.Visibility = CancelButton.Visibility = isNew ? Visibility.Visible : Visibility.Collapsed;
-        FitButton.Content = _fill ? "Montrer en entier" : "Remplir l'écran";
+        FitButton.Content = _fill ? Lang.T("Montrer en entier", "Fit whole image") : Lang.T("Remplir l'écran", "Fill the display");
         FitButton.IsEnabled = !_busy;
         CancelButton.IsEnabled = !IsSending;
         AddButton.IsEnabled = Media.IsEnabled = !(_busy && isNew) && !IsSending;
-        ShowButton.Content = isNew ? "Envoyer à l'écran" : "Afficher sur l'écran";
+        ShowButton.Content = isNew ? Lang.T("Envoyer à l'écran", "Send to display") : Lang.T("Afficher sur l'écran", "Show on display");
         if (isNew)
         {
             BrightnessValue.Text = _config is null ? "–" : $"{(int)Brightness.Value} %";
@@ -175,10 +176,10 @@ public partial class MainWindow : Window
         PreviewFallback.Visibility = tile?.Picture is null ? Visibility.Visible : Visibility.Collapsed;
         PlayClip(Backlight.IsChecked == false && onScreen ? null : tile?.DeviceName);
         UpdateGlow(tile?.Picture as BitmapSource, !connected || Backlight.IsChecked == false ? 0 : 0.35 + Brightness.Value / 100 * 0.65);
-        PreviewTitle.Text = tile?.Title ?? "Aucun média choisi";
-        PreviewState.Text = tile is null ? "Les médias de l'écran apparaissent ici une fois connecté"
-            : onScreen ? (!connected ? "Dernier fond choisi" : Backlight.IsChecked == true ? "Affiché en ce moment" : "Choisi, écran éteint")
-            : "Aperçu, pas encore affiché";
+        PreviewTitle.Text = tile?.Title ?? Lang.T("Aucun média choisi", "No media selected");
+        PreviewState.Text = tile is null ? Lang.T("Les médias de l'écran apparaissent ici une fois connecté", "Media from the display appears here once connected")
+            : onScreen ? (!connected ? Lang.T("Dernier fond choisi", "Last media shown") : Backlight.IsChecked == true ? Lang.T("Affiché en ce moment", "Showing now") : Lang.T("Choisi, écran éteint", "Selected, display off"))
+            : Lang.T("Aperçu, pas encore affiché", "Preview, not shown yet");
         ShowButton.Visibility = tile is not null && !onScreen ? Visibility.Visible : Visibility.Hidden;
         ShowButton.IsEnabled = connected && !_busy;
         BrightnessValue.Text = _config is null ? "–" : $"{(int)Brightness.Value} %";
@@ -218,7 +219,7 @@ public partial class MainWindow : Window
         _brightnessDelay.Start();
     }
 
-    public void ApplyBrightness(int percent) => Run($"Luminosité réglée à {percent} %", d => d.SetBrightness(percent));
+    public void ApplyBrightness(int percent) => Run(Lang.T($"Luminosité réglée à {percent} %", $"Brightness set to {percent}%"), d => d.SetBrightness(percent));
 
     private void OnBacklight(object sender, RoutedEventArgs e)
     {
@@ -233,7 +234,7 @@ public partial class MainWindow : Window
 
     internal void ApplyBacklight(bool on)
     {
-        Run(on ? "Écran allumé" : "Écran éteint", d => d.SetBacklight(on));
+        Run(on ? Lang.T("Écran allumé", "Display on") : Lang.T("Écran éteint", "Display off"), d => d.SetBacklight(on));
     }
 
     private void OnMediaSelected(object sender, SelectionChangedEventArgs e) { if (!_loading) { if (_newFile is not null) CloseNew(); else UpdatePreview(); } }
@@ -257,7 +258,7 @@ public partial class MainWindow : Window
 
     private void OnAdd(object sender, RoutedEventArgs e)
     {
-        var dialog = new Microsoft.Win32.OpenFileDialog { Title = "Choisir un fond pour l'écran", Filter = MediaConverter.DialogFilter };
+        var dialog = new Microsoft.Win32.OpenFileDialog { Title = Lang.T("Choisir un fond pour l'écran", "Choose media for the display"), Filter = MediaConverter.DialogFilter };
         if (dialog.ShowDialog(this) == true) _ = PreviewNewAsync(dialog.FileName);
     }
 
@@ -297,7 +298,7 @@ public partial class MainWindow : Window
         _newFile = file;
         _newPreview = null;
         PreviewFallback.Visibility = Visibility.Collapsed;
-        PreviewState.Text = "Préparation de l'aperçu…";
+        PreviewState.Text = Lang.T("Préparation de l'aperçu…", "Preparing preview…");
         UpdatePreview();
         try
         {
@@ -307,7 +308,7 @@ public partial class MainWindow : Window
             if (cancel.IsCancellationRequested) return;
             SetPicture(MediaTile.Decode(jpeg, 0));
             _newPreview = jpeg;
-            PreviewState.Text = "Aperçu, pas encore envoyé";
+            PreviewState.Text = Lang.T("Aperçu, pas encore envoyé", "Preview, not sent yet");
             UpdatePreview();
         }
         catch (OperationCanceledException) { }
@@ -330,14 +331,14 @@ public partial class MainWindow : Window
         UpdatePreview();
         try
         {
-            PreviewState.Text = "Conversion…";
+            PreviewState.Text = Lang.T("Conversion…", "Converting…");
             await MediaConverter.ConvertAsync(file, _fill, output,
-                s => Dispatcher.BeginInvoke(() => { if (_busy && !IsSending) PreviewState.Text = $"Conversion… {s} s"; }), cancel.Token);
+                s => Dispatcher.BeginInvoke(() => { if (_busy && !IsSending) PreviewState.Text = Lang.T($"Conversion… {s} s", $"Converting… {s} s"); }), cancel.Token);
             cancel.Token.ThrowIfCancellationRequested();
 
             IsSending = true;
             UpdatePreview();
-            PreviewState.Text = "Envoi… 0 %";
+            PreviewState.Text = Lang.T("Envoi… 0 %", "Sending… 0%");
             ShowProgress(0);
             string name = TryxDevice.NewMediaName(DateTime.Now, MediaConverter.Extension(file)!);
             var names = await _session.RunAsync(d =>
@@ -349,7 +350,7 @@ public partial class MainWindow : Window
                     int percent = (int)(sent * 100 / total);
                     if (percent == last) return;
                     last = percent;
-                    Dispatcher.BeginInvoke(() => { if (!IsSending) return; PreviewState.Text = $"Envoi… {percent} %"; ShowProgress(percent / 100.0); });
+                    Dispatcher.BeginInvoke(() => { if (!IsSending) return; PreviewState.Text = Lang.T($"Envoi… {percent} %", $"Sending… {percent}%"); ShowProgress(percent / 100.0); });
                 });
                 var catalog = d.QueryMediaCatalog();
                 return catalog.MediaFileList.Concat(catalog.PresetFileList).Select(TryxDevice.MediaName).ToList();
@@ -359,15 +360,15 @@ public partial class MainWindow : Window
             var config = await _session.RunAsync(d => d.PlayMedia(name, WorkConfiguration.Types.LoopMode.LoopSingle));
             _newFile = _newPreview = null;
             LoadDevice(config, names);
-            Say($"{title} envoyé et affiché");
+            Say(Lang.T($"{title} envoyé et affiché", $"{title} sent and shown"));
             PopCross(0.55);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
             _log.Warn($"Sending own media failed: {ex.Message} {ex.InnerException?.Message}");
-            PreviewState.Text = "Aperçu, pas affiché";
-            Say($"Le fond n'a pas pu être affiché : {ex.Message}", error: true);
+            PreviewState.Text = Lang.T("Aperçu, pas affiché", "Preview, not shown");
+            Say(Lang.T($"Le fond n'a pas pu être affiché : {ex.Message}", $"The media could not be shown: {ex.Message}"), error: true);
         }
         finally
         {
@@ -388,17 +389,17 @@ public partial class MainWindow : Window
         if (_newFile is not null) { _ = SendNewAsync(); return; }
         if (Media.SelectedItem is not MediaTile tile) return;
         // Single media only: Loop/Shuffle of still images can freeze firmware v2.0.6 until power-off (DXVSI issue #37).
-        Run($"{tile.Title} affiché", d => d.PlayMedia(tile.DeviceName, WorkConfiguration.Types.LoopMode.LoopSingle));
+        Run(Lang.T($"{tile.Title} affiché", $"{tile.Title} shown"), d => d.PlayMedia(tile.DeviceName, WorkConfiguration.Types.LoopMode.LoopSingle));
     }
 
     private void OnRestore(object sender, RoutedEventArgs e)
     {
-        if (_backupPath is null || !File.Exists(_backupPath)) { Say("Aucune sauvegarde trouvée.", error: true); return; }
+        if (_backupPath is null || !File.Exists(_backupPath)) { Say(Lang.T("Aucune sauvegarde trouvée.", "No backup found."), error: true); return; }
         var backup = UserConfiguration.Parser.ParseJson(File.ReadAllText(_backupPath));
         string media = MediaTile.Create(backup.WorkConfig.SingleModeMediaFile).Title;
-        if (MessageBox.Show(this, $"Rétablir la luminosité à {backup.DisplayConfig.BacklightBrightness} % et afficher « {media} » ?",
-                "Rétablir mes réglages d'origine", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
-        Run("Réglages d'origine rétablis", d => d.Restore(backup));
+        if (MessageBox.Show(this, Lang.T($"Rétablir la luminosité à {backup.DisplayConfig.BacklightBrightness} % et afficher « {media} » ?", $"Set brightness back to {backup.DisplayConfig.BacklightBrightness}% and show \"{media}\"?"),
+                Lang.T("Rétablir mes réglages d'origine", "Restore original settings"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        Run(Lang.T("Réglages d'origine rétablis", "Original settings restored"), d => d.Restore(backup));
     }
 
     private void OnAutostart(object sender, RoutedEventArgs e) => Autostart.Set(AutostartBox.IsChecked == true);
@@ -410,7 +411,7 @@ public partial class MainWindow : Window
         bool tooMany = Selected().Count > OverlayBuilder.MaxMetrics;
         if (tooMany) changed.IsChecked = false;
         OverlayHint.Foreground = (Brush)Resources[tooMany ? "Alert" : "Muted"];
-        OverlayHint.Text = tooMany ? "Désactive-en une d'abord" : "3 au maximum";
+        OverlayHint.Text = tooMany ? Lang.T("Désactive-en une d'abord", "Turn one off first") : Lang.T("3 au maximum", "Up to 3");
         if (tooMany) return;
         DrawOverlay();
         _overlayDelay.Stop();
@@ -433,12 +434,12 @@ public partial class MainWindow : Window
         try
         {
             await _session.SetOverlayAsync(selected.Count == 0 ? null : new TryxSession.OverlayPlan(selected, _settings.OverlayColor, _metrics.Read));
-            Say(selected.Count == 0 ? "Infos retirées de l'écran" : "Infos envoyées à l'écran");
+            Say(selected.Count == 0 ? Lang.T("Infos retirées de l'écran", "Info removed from the display") : Lang.T("Infos envoyées à l'écran", "Info sent to the display"));
         }
         catch (Exception ex)
         {
             _log.Warn($"Overlay failed: {ex.Message}");
-            Say($"Les infos n'ont pas pu être envoyées : {ex.Message}", error: true);
+            Say(Lang.T($"Les infos n'ont pas pu être envoyées : {ex.Message}", $"The info could not be sent: {ex.Message}"), error: true);
         }
     }
 
@@ -451,7 +452,7 @@ public partial class MainWindow : Window
             var swatch = new RadioButton
             {
                 GroupName = "color", IsChecked = chosen, Cursor = Cursors.Hand, Margin = new Thickness(8, 0, 0, 0),
-                ToolTip = "Couleur du texte", FocusVisualStyle = (Style)Resources["Focus"],
+                ToolTip = Lang.T("Couleur du texte", "Text colour"), FocusVisualStyle = (Style)Resources["Focus"],
                 Template = SwatchTemplate(color, chosen),
             };
             swatch.Click += (_, _) =>
@@ -485,7 +486,7 @@ public partial class MainWindow : Window
     {
         if (_demo) return;
         _busy = true;
-        Say("Envoi à l'écran…");
+        Say(Lang.T("Envoi à l'écran…", "Sending to the display…"));
         UpdatePreview();
         try
         {
@@ -497,7 +498,7 @@ public partial class MainWindow : Window
         {
             _log.Warn($"\"{done}\" failed: {ex.Message}");
             if (_config is not null) ShowConfig(_config);
-            Say($"Le réglage n'a pas été appliqué : {ex.Message}", error: true);
+            Say(Lang.T($"Le réglage n'a pas été appliqué : {ex.Message}", $"The setting was not applied: {ex.Message}"), error: true);
         }
         finally
         {
@@ -550,11 +551,11 @@ public partial class MainWindow : Window
 
     private static string Describe(OverlayMetric m) => m.Key switch
     {
-        "cpu_usage" => "Processeur",
-        "gpu_usage" => "Carte graphique",
-        "gpu_temp" => "Température GPU",
-        "mem_usage" => "Mémoire",
-        "clock" => "Date et heure",
+        "cpu_usage" => Lang.T("Processeur", "Processor"),
+        "gpu_usage" => Lang.T("Carte graphique", "Graphics card"),
+        "gpu_temp" => Lang.T("Température GPU", "GPU temperature"),
+        "mem_usage" => Lang.T("Mémoire", "Memory"),
+        "clock" => Lang.T("Date et heure", "Date and time"),
         _ => m.Title,
     };
 
@@ -582,12 +583,12 @@ public partial class MainWindow : Window
             "default_03.mp4.h264_2240x1080", "screensaver.mp4.h264_2240x1080"]);
         foreach (var (box, metric) in _choices) box.IsChecked = metric.Key is "cpu_usage" or "gpu_temp" or "clock";
         RefreshState();
-        Say("Luminosité réglée à 55 %");
+        Say(Lang.T("Luminosité réglée à 55 %", "Brightness set to 55%"));
         if (newFile == "sending")
         {
             _busy = IsSending = true;
             UpdatePreview();
-            PreviewState.Text = "Envoi… 62 %";
+            PreviewState.Text = Lang.T("Envoi… 62 %", "Sending… 62%");
             ShowProgress(0.62);
         }
         else if (newFile is not null and not "offline" and not "clip" and not "menu")

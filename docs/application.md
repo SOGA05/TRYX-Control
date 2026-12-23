@@ -1,4 +1,4 @@
-# TRYX Control — application (stage 3 onward)
+# TRYX Control: application
 
 ## Projects
 
@@ -36,10 +36,8 @@
 - Any USB fault ⇒ session closed, reconnection after 5 s; after 3 sessions shorter than 30 s, one try per 60 s.
 - Loop/Shuffle not offered: with still images they can freeze firmware v2.0.6 until power-off (DXVSI issue #37).
 
-## Not done yet (needs a separate, validated step)
+## Not done
 
-- **Sending your own image / GIF / video** to the display: requires the file-transfer commands (400-402) and an
-  H.264 2240×1080 encoder. Not enabled: a wrong transfer writes to the display's storage.
 - CPU temperature: Windows needs a kernel driver to read it; TRYX Control does not install one.
 - Windows / Discord notifications on the display.
 
@@ -71,6 +69,6 @@ Reference cost while a GIF plays: about 12 % of one core including ffmpeg, 121 M
   Still pictures become a 60 s clip. Limit 200 MB; a longer result is refused, never shortened.
 - `TryxDevice.SendMedia`: begin 400 / chunk 401 (256 KiB) / end 402 (type `media`, checksum 0), one track id, status 800-802 must be OK
   at each step, then the file must be listed in the catalog. Names are always new; existing files are never replaced.
-- Source of the sequence: DXVSI v2.5.3. Tested against the simulated display only until the first real transfer.
+- Source of the sequence: DXVSI v2.5.3. Confirmed on the real display on 22 December 2026 (4 MB GIF).
 - No deletion from the application (403 not implemented): files stay on the display.
 - `TryxControl.exe --convert <source> fill|fit <out.h264>` converts without touching the device.

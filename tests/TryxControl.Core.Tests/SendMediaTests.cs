@@ -63,7 +63,7 @@ public class SendMediaTests : IDisposable
         _fake.Override = q => q.BodyCase == Request.BodyOneofCase.TransferBegin
             ? new Response { Header = q.Header.Clone(), TransferBeginStatus = new TransferStatus { Status = TransferStatus.Types.Code.SpaceNotEnough } } : null;
         var ex = Assert.Throws<TryxProtocolException>(() => _device.SendMedia(Name, new MemoryStream(Data(10))));
-        Assert.Contains("pleine", ex.Message);
+        Assert.Contains(Lang.T("pleine", "full"), ex.Message);
         Assert.DoesNotContain(_fake.Received, r => r.BodyCase == Request.BodyOneofCase.TransferChunk);
     }
 

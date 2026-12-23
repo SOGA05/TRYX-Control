@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows.Media.Imaging;
+using TryxControl.Core;
 using TryxControl.Core.Device;
 
 namespace TryxControl.App;
@@ -13,7 +14,7 @@ internal static class MediaConverter
     private const int StillSeconds = 60;
 
     public static string DialogFilter =>
-        $"Images, GIF et vidéos|{string.Join(";", Pictures.Append(".gif").Concat(Videos).Select(e => "*" + e))}";
+        $"{Lang.T("Images, GIF et vidéos", "Pictures, GIFs and videos")}|{string.Join(";", Pictures.Append(".gif").Concat(Videos).Select(e => "*" + e))}";
 
     public static bool Supports(string path) => Extension(path) is not null;
 
@@ -31,7 +32,7 @@ internal static class MediaConverter
         string own = Path.Combine(AppContext.BaseDirectory, "ffmpeg", "ffmpeg.exe");
         string kanali = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "KANALI", "resources", "Connect", "ffmpeg", "ffmpeg.exe");
         return File.Exists(own) ? own : File.Exists(kanali) ? kanali
-            : throw new FileNotFoundException("Le convertisseur vidéo (dossier « ffmpeg ») est absent à côté de l'application.");
+            : throw new FileNotFoundException(Lang.T("Le convertisseur vidéo (dossier « ffmpeg ») est absent à côté de l'application.", "ffmpeg is missing: put ffmpeg.exe in a folder named \"ffmpeg\" next to TryxControl.exe."));
     }
 
     private static string Filter(string path, bool fill)
@@ -70,9 +71,9 @@ internal static class MediaConverter
         args.AddRange(["-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-f", "h264", "-fs", $"{TryxDevice.MaxMediaSize}", output]);
         await RunAsync(args, seconds, cancel);
         long size = new FileInfo(output).Length;
-        if (size == 0) throw new InvalidDataException("La conversion n'a rien produit.");
+        if (size == 0) throw new InvalidDataException(Lang.T("La conversion n'a rien produit.", "The conversion produced nothing."));
         // ffmpeg stops close to the -fs limit: never send a silently shortened video.
-        if (size > TryxDevice.MaxMediaSize - 4 * 1024 * 1024) throw new InvalidDataException("Cette vidéo est trop longue pour l'écran (200 Mo au maximum une fois convertie).");
+        if (size > TryxDevice.MaxMediaSize - 4 * 1024 * 1024) throw new InvalidDataException(Lang.T("Cette vidéo est trop longue pour l'écran (200 Mo au maximum une fois convertie).", "This video is too long for the display (200 MB at most once converted)."));
     }
 
     /// <summary>First 15 s, small, for the preview in the window.</summary>
@@ -131,7 +132,7 @@ internal static class MediaConverter
         }
         if (process.ExitCode != 0)
         {
-            throw new InvalidDataException("Ce fichier est illisible ou son format n'est pas pris en charge.", new IOException((await errors).Trim()));
+            throw new InvalidDataException(Lang.T("Ce fichier est illisible ou son format n'est pas pris en charge.", "This file cannot be read or its format is not supported."), new IOException((await errors).Trim()));
         }
     }
 }

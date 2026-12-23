@@ -1,3 +1,4 @@
+using TryxControl.Core;
 using System.Globalization;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -89,13 +90,13 @@ public sealed partial class MediaTile : System.ComponentModel.INotifyPropertyCha
             {
                 "gif" => "GIF",
                 "png" or "jpg" or "jpeg" or "webp" or "bmp" => "Image",
-                _ => "Vidéo",
+                _ => Lang.T("Vidéo", "Video"),
             };
-            return $"{kind} du {at.ToString("d MMMM", CultureInfo.GetCultureInfo("fr-FR"))}";
+            return $"{kind}{Lang.T(" du ", ", ")}{at.ToString("d MMMM", Lang.Culture)}";
         }
         if (PresetName().Match(name) is { Success: true } preset) return $"TRYX {int.Parse(preset.Groups[1].Value)}";
-        if (name.StartsWith("screensaver.", StringComparison.Ordinal)) return "Veille TRYX";
-        if (name.StartsWith("start.", StringComparison.Ordinal)) return "Démarrage TRYX";
+        if (name.StartsWith("screensaver.", StringComparison.Ordinal)) return Lang.T("Veille TRYX", "TRYX standby");
+        if (name.StartsWith("start.", StringComparison.Ordinal)) return Lang.T("Démarrage TRYX", "TRYX start-up");
         return name;
     }
 

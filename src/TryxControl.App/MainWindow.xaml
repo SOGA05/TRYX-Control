@@ -1,5 +1,6 @@
 <Window x:Class="TryxControl.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:app="clr-namespace:TryxControl.App"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="TRYX Control" Width="1060" Height="772" ResizeMode="CanMinimize"
         AllowDrop="True" DragOver="OnDragOver" Drop="OnDropFile" WindowStartupLocation="CenterScreen"
@@ -155,7 +156,7 @@
             <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="11" Padding="7,2,8,3" CornerRadius="9" Background="White">
               <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/>
                 <Style.Triggers><DataTrigger Binding="{Binding OnScreen}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Border.Style>
-              <StackPanel Orientation="Horizontal"><Ellipse Width="6" Height="6" Fill="{StaticResource Red}" Margin="0,1,5,0"/><TextBlock Text="À l'écran" FontSize="11.5" Foreground="{StaticResource Ink}"/></StackPanel>
+              <StackPanel Orientation="Horizontal"><Ellipse Width="6" Height="6" Fill="{StaticResource Red}" Margin="0,1,5,0"/><TextBlock Text="{app:T Fr='À l\'écran', En='On screen'}" FontSize="11.5" Foreground="{StaticResource Ink}"/></StackPanel>
             </Border>
           </Grid>
           <TextBlock x:Name="Name" Text="{Binding Title}" Margin="2,5,0,8" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Muted}" ToolTip="{Binding Title}"/>
@@ -184,8 +185,8 @@
       </RadialGradientBrush></Rectangle.Fill></Rectangle>
     <DockPanel Margin="30,0,12,0">
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,12,0,0">
-        <Button Style="{StaticResource Caption}" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="Réduire" ToolTip="Réduire"/>
-        <Button Style="{StaticResource Caption}" Content="&#xE8BB;" Click="OnHide" AutomationProperties.Name="Fermer" ToolTip="Fermer (l'application reste près de l'horloge)"/>
+        <Button Style="{StaticResource Caption}" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="{app:T Fr='Réduire', En='Minimize'}" ToolTip="{app:T Fr='Réduire', En='Minimize'}"/>
+        <Button Style="{StaticResource Caption}" Content="&#xE8BB;" Click="OnHide" AutomationProperties.Name="{app:T Fr='Fermer', En='Close'}" ToolTip="{app:T Fr='Fermer (l\'application reste près de l\'horloge)', En='Close (the app stays near the clock)'}"/>
       </StackPanel>
       <!-- The icon is the status light: cross red = connected, lid open = working -->
       <Viewbox Width="50" Height="50" Margin="0,2,12,0" VerticalAlignment="Center">
@@ -237,8 +238,8 @@
           </StackPanel>
           <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
             <Button x:Name="FitButton" Style="{StaticResource Quiet}" Click="OnToggleFit" Visibility="Collapsed"/>
-            <Button x:Name="CancelButton" Style="{StaticResource Quiet}" Content="Annuler" Click="OnCancelNew" Margin="0,0,10,0" Visibility="Collapsed"/>
-            <Button x:Name="ShowButton" Style="{StaticResource Primary}" Content="Afficher sur l'écran" Click="OnShowMedia"/>
+            <Button x:Name="CancelButton" Style="{StaticResource Quiet}" Content="{app:T Fr='Annuler', En='Cancel'}" Click="OnCancelNew" Margin="0,0,10,0" Visibility="Collapsed"/>
+            <Button x:Name="ShowButton" Style="{StaticResource Primary}" Content="{app:T Fr='Afficher sur l\'écran', En='Show on display'}" Click="OnShowMedia"/>
           </StackPanel>
         </Grid>
       </Grid>
@@ -247,20 +248,20 @@
         <Border Background="{StaticResource Surface}" CornerRadius="14" Padding="18,12,18,8"><StackPanel>
         <DockPanel>
           <TextBlock x:Name="BrightnessValue" DockPanel.Dock="Right" FontFamily="{StaticResource Dial}" FontSize="26" Text="–"/>
-          <TextBlock Text="Luminosité" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+          <TextBlock Text="{app:T Fr='Luminosité', En='Brightness'}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
         </DockPanel>
         <Slider x:Name="Brightness" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" IsMoveToPointEnabled="True" Margin="0,4,0,4"
-                ValueChanged="OnBrightnessChanged" AutomationProperties.Name="Luminosité"/>
-        <CheckBox x:Name="Backlight" Style="{StaticResource Switch}" Content="Écran allumé" Click="OnBacklight"/>
+                ValueChanged="OnBrightnessChanged" AutomationProperties.Name="{app:T Fr='Luminosité', En='Brightness'}"/>
+        <CheckBox x:Name="Backlight" Style="{StaticResource Switch}" Content="{app:T Fr='Écran allumé', En='Display on'}" Click="OnBacklight"/>
         </StackPanel></Border>
         <Border Background="{StaticResource Surface}" CornerRadius="14" Padding="18,14,18,16" Margin="0,12,0,0"><StackPanel>
         <DockPanel Margin="0,0,0,4">
-          <TextBlock x:Name="OverlayHint" DockPanel.Dock="Right" Text="3 au maximum" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" FontSize="13"/>
-          <TextBlock Text="Infos sur l'écran" FontSize="16" FontWeight="SemiBold"/>
+          <TextBlock x:Name="OverlayHint" DockPanel.Dock="Right" Text="{app:T Fr='3 au maximum', En='Up to 3'}" Foreground="{StaticResource Muted}" VerticalAlignment="Bottom" FontSize="13"/>
+          <TextBlock Text="{app:T Fr='Infos sur l\'écran', En='On-screen info'}" FontSize="16" FontWeight="SemiBold"/>
         </DockPanel>
         <StackPanel x:Name="OverlayChoices"/>
         <DockPanel Margin="0,10,0,0">
-          <TextBlock Text="Couleur du texte" VerticalAlignment="Center"/>
+          <TextBlock Text="{app:T Fr='Couleur du texte', En='Text colour'}" VerticalAlignment="Center"/>
           <StackPanel x:Name="Swatches" Orientation="Horizontal" HorizontalAlignment="Right"/>
         </DockPanel>
         </StackPanel></Border>
@@ -271,13 +272,13 @@
       <Grid>
       <DockPanel>
       <Button x:Name="AddButton" DockPanel.Dock="Left" Click="OnAdd" Cursor="Hand" Width="126" Height="76" VerticalAlignment="Top" Margin="0,9,20,0"
-              FocusVisualStyle="{StaticResource Focus}" AutomationProperties.Name="Ajouter un fond" ToolTip="Image, GIF ou vidéo. Tu peux aussi glisser un fichier dans la fenêtre.">
+              FocusVisualStyle="{StaticResource Focus}" AutomationProperties.Name="{app:T Fr='Ajouter un fond', En='Add media'}" ToolTip="{app:T Fr='Image, GIF ou vidéo. Tu peux aussi glisser un fichier dans la fenêtre.', En='Picture, GIF or video. You can also drop a file on the window.'}">
         <Button.Template><ControlTemplate TargetType="Button">
           <Border x:Name="B" Background="#2A2B2F" CornerRadius="8">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
               <Grid Width="18" Height="18" RenderTransformOrigin="0.5,0.5"><Grid.RenderTransform><RotateTransform x:Name="Turn"/></Grid.RenderTransform>
                 <Rectangle Width="18" Height="2.5" RadiusX="1" RadiusY="1" Fill="{StaticResource Red}"/><Rectangle Width="2.5" Height="18" RadiusX="1" RadiusY="1" Fill="{StaticResource Red}"/></Grid>
-              <TextBlock Text="Ajouter un fond" Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="13" Margin="0,8,0,0"/>
+              <TextBlock Text="{app:T Fr='Ajouter un fond', En='Add media'}" Foreground="{StaticResource Text}" FontWeight="SemiBold" FontSize="13" Margin="0,8,0,0"/>
             </StackPanel>
           </Border>
           <ControlTemplate.Triggers>
@@ -291,7 +292,7 @@
       </Button>
       <ListBox x:Name="Media" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource Tile}" Padding="3,0" VerticalAlignment="Top"
                ScrollViewer.CanContentScroll="False" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Auto"
-               SelectionChanged="OnMediaSelected" PreviewMouseWheel="OnMediaWheel" AutomationProperties.Name="Médias enregistrés sur l'écran">
+               SelectionChanged="OnMediaSelected" PreviewMouseWheel="OnMediaWheel" AutomationProperties.Name="{app:T Fr='Médias enregistrés sur l\'écran', En='Media stored on the display'}">
         <ListBox.Template><ControlTemplate TargetType="ListBox"> <!-- the default one turns white when disabled -->
           <ScrollViewer Focusable="False" Padding="{TemplateBinding Padding}"><ItemsPresenter/></ScrollViewer>
         </ControlTemplate></ListBox.Template>
@@ -306,8 +307,8 @@
     <Border Grid.Row="3" Background="{StaticResource Surface}" Padding="32,2,32,12">
       <DockPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-          <Button x:Name="RestoreButton" Style="{StaticResource Quiet}" Content="Rétablir mes réglages d'origine" Click="OnRestore" Margin="0,0,16,0"/>
-          <CheckBox x:Name="AutostartBox" Style="{StaticResource Switch}" Content="Démarrer avec Windows" Click="OnAutostart"/>
+          <Button x:Name="RestoreButton" Style="{StaticResource Quiet}" Content="{app:T Fr='Rétablir mes réglages d\'origine', En='Restore original settings'}" Click="OnRestore" Margin="0,0,16,0"/>
+          <CheckBox x:Name="AutostartBox" Style="{StaticResource Switch}" Content="{app:T Fr='Démarrer avec Windows', En='Start with Windows'}" Click="OnAutostart"/>
         </StackPanel>
         <TextBlock x:Name="Message" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Muted}" Margin="0,0,20,0"
                    AutomationProperties.LiveSetting="Polite" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>

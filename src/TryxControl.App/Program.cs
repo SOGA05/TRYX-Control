@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using TryxControl.Core;
 using TryxControl.Core.Device;
 using TryxControl.Probe.Logging;
 using Forms = System.Windows.Forms;
@@ -35,7 +36,7 @@ internal static class Program
         using var guard = new DeviceGuard();
         if (!guard.TryAcquire())
         {
-            MessageBox.Show("TRYX Control est déjà ouvert. Son icône est près de l'horloge.", "TRYX Control", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(Lang.T("TRYX Control est déjà ouvert. Son icône est près de l'horloge.", "TRYX Control is already open. Its icon is near the clock."), "TRYX Control", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -60,7 +61,7 @@ internal static class Program
 
         var panel = new TrayPanel(window, Open, () =>
         {
-            if (window.IsSending) MessageBox.Show("Un fond est en cours d'envoi. Attends la fin avant de quitter.", "TRYX Control", MessageBoxButton.OK, MessageBoxImage.Information);
+            if (window.IsSending) MessageBox.Show(Lang.T("Un fond est en cours d'envoi. Attends la fin avant de quitter.", "Media is being sent. Wait until it finishes before quitting."), "TRYX Control", MessageBoxButton.OK, MessageBoxImage.Information);
             else app.Shutdown();
         });
         using var iconFile = Application.GetResourceStream(new Uri("pack://application:,,,/app.ico")).Stream;
